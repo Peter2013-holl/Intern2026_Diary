@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memories - My Diary</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Quicksand:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <nav>
+            <a href="index.html">Write</a>
+            <a href="entries.html" class="active">Memories</a>
+        </nav>
+
+        <header>
+            <h1>My Memories</h1>
+        </header>
+
+        <input type="text" id="searchInput" class="search-input" placeholder="Search entries or #tags..."
+            onkeyup="filterEntries()">
+
+        <div class="diary-entries" id="entriesContainer">
+            <p style="text-align:center; color:#999; font-family: 'Quicksand';">Loading...</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="entryModal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal(event)">&times;</span>
+            <div class="modal-date" id="modalDate"></div>
+            <div class="modal-mood" id="modalMood"></div>
+            <div class="modal-tags" id="modalTags"></div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-challenge-section" id="modalChallengeSection">
+                <div class="modal-challenge-title">What I Found Challenging</div>
+                <div class="modal-challenge-text" id="modalChallenge"></div>
+            </div>
+            <button class="delete-btn" id="modalDeleteBtn">Delete</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/read.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write - My Diary</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Quicksand:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <nav>
+            <a href="index.html" class="active">Write</a>
+            <a href="entries.html">Memories</a>
+        </nav>
+
+        <header>
+            <h1>Dear Diary</h1>
+        </header>
+
+        <div class="diary-form">
+            <div class="input-group">
+                <span class="input-label">Date</span>
+                <input type="date" id="dateInput" required>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Title</span>
+                <input type="text" id="titleInput" placeholder="หัวข้อของวันนี้..." required>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Story</span>
+                <textarea id="contentInput" placeholder="วันนี้มีเรื่องราวอะไรเกิดขึ้นบ้าง..." required></textarea>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Tags</span>
+                <input type="text" id="tagsInput" placeholder="e.g. #travel, #work (ไม่บังคับ)">
+            </div>
+            <div class="input-group">
+                <span class="input-label">What I Found Challenging</span>
+                <textarea id="challengeInput" placeholder="สิ่งที่ท้าทายในวันนี้คือ... (ไม่บังคับ)"
+                    style="min-height: 70px;"></textarea>
+            </div>
+            <div class="input-group">
+                <span class="input-label">Mood</span>
+                <div class="mood-selector" id="moodSelector">
+                    <button type="button" class="mood-btn selected" onclick="selectMood(this, '😌 Relaxed')">😌
+                        Relaxed</button>
+                    <button type="button" class="mood-btn" onclick="selectMood(this, '😊 Happy')">😊 Happy</button>
+                    <button type="button" class="mood-btn" onclick="selectMood(this, '😔 Sad')">😔 Sad</button>
+                    <button type="button" class="mood-btn" onclick="selectMood(this, '🥱 Tired')">🥱 Tired</button>
+                </div>
+            </div>
+            <button type="button" class="save-btn" id="saveBtn" onclick="saveEntry()">Save Memory</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/write.js"></script>
+
+</body>
+
+</html>
