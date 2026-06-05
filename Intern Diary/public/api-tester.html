@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini API Tester - Supabase Ready</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Quicksand:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #faf8f5;
+            --text-main: #555555;
+            --accent-color: #d1bfae;
+            --border-color: #eeeeee;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Kanit', sans-serif;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+        }
+
+        h1 {
+            font-family: 'Quicksand', sans-serif;
+            text-align: center;
+            color: #444;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .col {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        label {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        select,
+        input,
+        textarea {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        select {
+            width: 120px;
+            font-weight: bold;
+            background: #fdfdfd;
+            cursor: pointer;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            resize: vertical;
+            font-family: monospace;
+            background: #f9f9f9;
+        }
+
+        button {
+            background: #444;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: auto;
+            height: 47px;
+        }
+
+        button:hover {
+            background: var(--accent-color);
+        }
+
+        .response-area {
+            margin-top: 20px;
+            padding: 15px;
+            background: #282c34;
+            color: #61afef;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: monospace;
+            min-height: 150px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-family: 'Quicksand';
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            background: #fff;
+            color: #333;
+        }
+
+        .status-badge.success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-badge.error {
+            background: #f44336;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🚀 Mini API Tester</h1>
+
+        <div class="row">
+            <div class="col" style="flex: 0 0 120px;">
+                <label>Method</label>
+                <select id="methodSelect" onchange="toggleBody()">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="DELETE">DELETE</option>
+                </select>
+            </div>
+            <div class="col">
+                <label>API URL</label>
+                <input type="text" id="urlInput" placeholder="https://....supabase.co/rest/v1/ตารางของคุณ">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <label>Supabase API Key (Anon Key)</label>
+                <input type="text" id="apiKeyInput" placeholder="วาง API Key ยาวๆ ของคุณที่นี่เพื่อยืนยันตัวตน...">
+            </div>
+            <button onclick="sendRequest()">Send Request</button>
+        </div>
+
+        <div id="bodyContainer" style="display: none; margin-bottom: 15px;">
+            <label>JSON Body (สำหรับส่งข้อมูลใหม่)</label>
+            <textarea id="bodyInput" placeholder='{"title": "ทดสอบ", "content": "เนื้อหา"}'></textarea>
+        </div>
+
+        <div class="response-area" id="responseArea">
+            <div class="status-badge" id="statusBadge" style="display: none;">Status: Waiting...</div>
+            <pre id="outputCode">รอการส่ง Request...</pre>
+        </div>
+    </div>
+
+    <script>
+        function toggleBody() {
+            const method = document.getElementById('methodSelect').value;
+            const bodyContainer = document.getElementById('bodyContainer');
+            bodyContainer.style.display = (method === 'POST') ? 'block' : 'none';
+        }
+
+        async function sendRequest() {
+            const method = document.getElementById('methodSelect').value;
+            const url = document.getElementById('urlInput').value.trim();
+            const apiKey = document.getElementById('apiKeyInput').value.trim();
+            const bodyText = document.getElementById('bodyInput').value.trim();
+            const output = document.getElementById('outputCode');
+            const statusBadge = document.getElementById('statusBadge');
+
+            if (!url) { alert('กรุณาใส่ URL ครับ'); return; }
+
+            output.innerText = "กำลังดึงข้อมูล (Loading)...";
+            statusBadge.style.display = 'none';
+
+            // ตั้งค่า Headers พื้นฐาน
+            let fetchOptions = {
+                method: method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+
+            // 🔑 ถ้ามีการใส่ API Key ให้แนบไปกับ Headers ด้วย (สำคัญมากสำหรับ Supabase)
+            if (apiKey) {
+                fetchOptions.headers['apikey'] = apiKey;
+                fetchOptions.headers['Authorization'] = 'Bearer ' + apiKey;
+            }
+
+            // ถ้าเป็น POST ต้องกำหนดให้ Supabase ส่งข้อมูลที่เพิ่งสร้างกลับมาให้ดูด้วย
+            if (method === 'POST') {
+                fetchOptions.headers['Prefer'] = 'return=representation';
+                try {
+                    JSON.parse(bodyText); // เช็ค JSON
+                    fetchOptions.body = bodyText;
+                } catch (e) {
+                    alert('รูปแบบ JSON ในช่อง Body ไม่ถูกต้องครับ');
+                    output.innerText = "รอการแก้ไข JSON...";
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch(url, fetchOptions);
+                let data;
+
+                // เช็คว่ามีข้อมูลตอบกลับมาไหม (บางที DELETE จะไม่มีข้อมูลตอบกลับ)
+                const text = await response.text();
+                data = text ? JSON.parse(text) : { message: "สำเร็จ (ไม่มีเนื้อหาตอบกลับ)" };
+
+                statusBadge.style.display = 'inline-block';
+                statusBadge.innerText = `Status: ${response.status} ${response.statusText}`;
+                statusBadge.className = 'status-badge ' + (response.ok ? 'success' : 'error');
+                output.innerText = JSON.stringify(data, null, 4);
+
+            } catch (error) {
+                statusBadge.style.display = 'inline-block';
+                statusBadge.innerText = `Status: Error`;
+                statusBadge.className = 'status-badge error';
+                output.innerText = "เกิดข้อผิดพลาด: " + error.message;
+            }
+        }
+    </script>
+</body>
+
+</html>
