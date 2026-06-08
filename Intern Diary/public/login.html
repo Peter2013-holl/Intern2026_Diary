@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - My Diary</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Quicksand:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            align-items: center;
+            background-color: #f4ece1;
+        }
+
+        .login-container {
+            background: #fff;
+            padding: 50px 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        .login-container h1 {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .login-container p {
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .google-btn {
+            background: #fff;
+            color: #555;
+            border: 1px solid #ddd;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .google-btn img {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .google-btn:hover {
+            background: #f9f9f9;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+        <h1>My Diary</h1>
+        <p>บันทึกความทรงจำของคุณอย่างปลอดภัย</p>
+
+        <button class="google-btn" onclick="loginWithGoogle()">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Logo">
+            Sign in with Google
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ⚠️ อย่าลืมเอา URL และ API Key (Anon Key) ของคุณมาใส่ตรงนี้นะครับ
+        const supabaseUrl = 'https://lfirflyiilebsvudcetq.supabase.co';
+        const supabaseKey = 'ใส่_API_KEY_ของคุณตรงนี้';
+
+        // สร้างตัวแปรแค่ครั้งเดียว
+        const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        // เช็คว่าถ้าล็อกอินอยู่แล้ว ให้เด้งไปหน้าเขียนไดอารี่เลย
+        window.onload = async () => {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data.session) window.location.href = 'index.html';
+        };
+
+        // ฟังก์ชันกดปุ่ม Login Google
+        async function loginWithGoogle() {
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: window.location.origin + '/index.html',
+                    
+                    // 👇 โค้ดส่วนที่เพิ่มเข้ามา เพื่อบังคับให้ Google เด้งหน้าต่างให้เลือกอีเมลทุกครั้ง!
+                    queryParams: {
+                        prompt: 'select_account'
+                    }
+                }
+            });
+            
+            if (error) alert('เกิดข้อผิดพลาด: ' + error.message);
+        }
+    </script>
+</body>
+
+</html>
+</body>
+
+</html>

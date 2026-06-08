@@ -1,107 +1,62 @@
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const https = require('https');
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const { createClient } = require('@supabase/supabase-js');
 
-const PORT = 3000;
-const SUPABASE_URL = 'https://lfirflyiilebsvudcetq.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmaXJmbHlpaWxlYnN2dWRjZXRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNzgzOTAsImV4cCI6MjA5NTk1NDM5MH0.HcULtJ9z-liWXtQSAG6PCpU6Z7aP908ZP6Cr3k1GyL4'; // <-- นำ Anon Key มาใส่ตรงนี้
+const app = express();
+const port = process.env.PORT || 3000;
 
-// ฟังก์ชันดั้งเดิมสำหรับคุยกับ REST API ของ Supabase
-function callSupabase(method, urlPath, body = null) {
-    return new Promise((resolve, reject) => {
-        const url = `${SUPABASE_URL}/rest/v1${urlPath}`;
-        const options = {
-            method: method,
-            headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
-                'Content-Type': 'application/json',
-                'Prefer': method === 'POST' ? 'return=representation' : ''
-            }
-        };
+// อนุญาตการเชื่อมต่อและอ่านข้อมูล JSON
+app.use(cors());
+app.use(express.json());
 
-        const req = https.request(url, options, (res) => {
-            let data = '';
-            res.on('data', chunk => data += chunk);
-            res.on('end', () => resolve({ status: res.statusCode, data }));
-        });
+// เปิดให้บริการหน้าเว็บ (Frontend) จากโฟลเดอร์ public
+app.use(express.static('public'));
 
-        req.on('error', err => reject(err));
-        if (body) req.write(JSON.stringify(body));
-        req.end();
-    });
-}
+// เชื่อมต่อ Supabase
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
-// สร้าง Server
-const server = http.createServer(async (req, res) => {
+// ==========================================
+// 🚀 สร้าง API Routes ของเราเอง
+// ==========================================
 
-    // 🚀 ROUTE 1: ดึงข้อมูลไดอารี่ทั้งหมด (GET /api/entries)
-    if (req.url === '/api/entries' && req.method === 'GET') {
-        try {
-            const result = await callSupabase('GET', '/diary_entries?order=created_at.desc');
-            res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-            res.end(result.data);
-        } catch (err) {
-            res.writeHead(500, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: err.message }));
-        }
-        return;
-    }
+// 1. ดึงข้อมูลไดอารี่ทั้งหมด (Method: GET)
+app.get('/api/entries', async (req, res) => {
+    const { data, error } = await supabase
+        .from('diary_entries')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    // 🚀 ROUTE 2: บันทึกข้อมูลใหม่ (POST /api/entries)
-    if (req.url === '/api/entries' && req.method === 'POST') {
-        let body = '';
-        req.on('data', chunk => body += chunk);
-        req.on('end', async () => {
-            try {
-                const parsedBody = JSON.parse(body);
-                const result = await callSupabase('POST', '/diary_entries', parsedBody);
-                res.writeHead(201, { 'Content-Type': 'application/json' });
-                res.end(result.data);
-            } catch (err) {
-                res.writeHead(500, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ error: err.message }));
-            }
-        });
-        return;
-    }
-
-    // 🚀 ROUTE 3: ลบข้อมูล (DELETE /api/entries?id=xxx)
-    if (req.url.startsWith('/api/entries') && req.method === 'DELETE') {
-        const urlObj = new URL(req.url, `http://localhost:${PORT}`);
-        const id = urlObj.searchParams.get('id');
-
-        try {
-            await callSupabase('DELETE', `/diary_entries?id=eq.${id}`);
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ message: 'Deleted successfully' }));
-        } catch (err) {
-            res.writeHead(500, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: err.message }));
-        }
-        return;
-    }
-
-    // 📂 ส่วนของการเปิดไฟล์หน้าบ้าน (Static Files HTML/CSS/JS)
-    let filePath = path.join(__dirname, 'public', req.url === '/' ? 'index.html' : req.url);
-    const extname = path.extname(filePath);
-    let contentType = 'text/html';
-
-    if (extname === '.css') contentType = 'text/css';
-    if (extname === '.js') contentType = 'application/javascript';
-
-    fs.readFile(filePath, (err, content) => {
-        if (err) {
-            res.writeHead(404, { 'Content-Type': 'text/html' });
-            res.end('<h1>404 Not Found</h1>');
-        } else {
-            res.writeHead(200, { 'Content-Type': contentType });
-            res.end(content);
-        }
-    });
+    if (error) return res.status(500).json({ error: error.message });
+    res.json(data);
 });
 
-server.listen(PORT, () => {
-    console.log(`\n✅ API Server เจาะระบบล็อกสำเร็จ! รันอยู่ที่: http://localhost:${PORT}`);
+// 2. บันทึกไดอารี่ใหม่ (Method: POST)
+app.post('/api/entries', async (req, res) => {
+    const { title, content, tags, challenge, mood, date_str } = req.body;
+
+    const { error } = await supabase
+        .from('diary_entries')
+        .insert([{ title, content, tags, challenge, mood, date_str }]);
+
+    if (error) return res.status(500).json({ error: error.message });
+    res.status(201).json({ message: 'บันทึกสำเร็จ' });
+});
+
+// 3. ลบไดอารี่ (Method: DELETE)
+app.delete('/api/entries/:id', async (req, res) => {
+    const { id } = req.params;
+
+    const { error } = await supabase
+        .from('diary_entries')
+        .delete()
+        .eq('id', id);
+
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ message: 'ลบข้อมูลสำเร็จ' });
+});
+
+// เริ่มรันเซิร์ฟเวอร์
+app.listen(port, () => {
+    console.log(`\n✅ API Server ทำงานแล้ว! เข้าเว็บได้ที่: http://localhost:${port}/`);
 });

@@ -14,14 +14,33 @@
     padding: 0;
 }
 
+/* เพิ่มแอนิเมชันให้พื้นหลัง */
+@keyframes gradientBG {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
 body {
-    background-color: var(--bg-color);
+    /* ใช้สีพาสเทลที่เข้ากับธีมสมุดไดอารี่ */
+    background: linear-gradient(-45deg, #f4ece1, #fdfbf7, #e8dfd5, #f0e6d2, #ffedca, #f9e5c9, #e8c89b);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
     color: var(--text-main);
     font-family: 'Kanit', sans-serif;
     display: flex;
     justify-content: center;
-    min-height: 100vh;
     padding: 40px 20px;
+    min-height: 100vh;
+    /* เพื่อให้พื้นหลังคลุมเต็มจอเสมอ */
 }
 
 .container {
@@ -195,20 +214,57 @@ button.save-btn:disabled {
     gap: 15px;
 }
 
+/* =========================================
+   ✨ สไตล์ใหม่ของการ์ด (Modern Minimal Diary)
+   ========================================= */
+
 .entry-card {
-    background: #fff;
-    padding: 20px 25px;
-    border-radius: 16px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+    /* พื้นหลังแบบโปร่งแสงนิดๆ (Glassmorphism) */
+    background: rgba(255, 255, 255, 0.85);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+
+    padding: 25px;
+    border-radius: 20px;
+
+    /* เส้นขอบบางๆ และเส้นเน้นสีด้านซ้ายเหมือนสมุดโน้ต */
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-left: 6px solid var(--accent-color);
+
+    /* เงานุ่มๆ ให้การ์ดดูลอยขึ้นมาจากพื้นหลัง */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
     cursor: pointer;
-    transition: 0.3s;
-    border: 1px solid transparent;
+
+    /* แอนิเมชันความนุ่มนวลตอนเอาเมาส์ชี้ */
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .entry-card:hover {
-    border-color: var(--accent-color);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+    /* ตอนเอาเมาส์ชี้ ให้การ์ดลอยขึ้นเบาๆ และเปลี่ยนสีเงาให้เป็นสีเดียวกับธีม */
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(209, 191, 174, 0.4);
+    background: #ffffff;
+}
+
+.entry-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 12px;
+    margin-top: 5px;
+    line-height: 1.4;
+}
+
+.entry-tags {
+    /* เปลี่ยนหน้าตา Tag ให้เป็นเม็ดยา (Pill) สวยๆ */
+    display: inline-block;
+    background: #f4ece1;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #8a7c70;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
 }
 
 .entry-header-row {
@@ -234,19 +290,6 @@ button.save-btn:disabled {
     border-radius: 15px;
 }
 
-.entry-title {
-    font-size: 1.2rem;
-    font-weight: 500;
-    color: #444;
-    margin-bottom: 4px;
-}
-
-.entry-tags {
-    font-size: 0.85rem;
-    color: var(--accent-color);
-    font-family: 'Quicksand', sans-serif;
-    font-weight: 500;
-}
 
 /* Modal (ป๊อปอัป) */
 .modal-overlay {
@@ -377,4 +420,26 @@ button.save-btn:disabled {
 .delete-btn:hover {
     background: #ff6b6b;
     color: #fff;
+}
+
+.challenge-box {
+    min-height: 70px;
+}
+
+.loading-text {
+    text-align: center;
+    color: #999;
+    font-family: 'Quicksand', sans-serif;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

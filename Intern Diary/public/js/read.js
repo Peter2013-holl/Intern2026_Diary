@@ -2,25 +2,16 @@ let globalEntries = [];
 
 async function fetchEntries() {
     const container = document.getElementById('entriesContainer');
+    try {
+        // ดึงข้อมูลจาก API ของ Node.js
+        const response = await fetch('/api/entries');
+        if (!response.ok) throw new Error('โหลดข้อมูลล้มเหลว');
 
-    if (!supabaseClient) {
-        container.innerHTML = '<p style="text-align:center; color:#ff6b6b; font-family:\'Kanit\';">⚠️ ยังไม่ได้ใส่ API Key ใน js/config.js ครับ</p>';
-        return;
+        globalEntries = await response.json();
+        renderEntries("");
+    } catch (error) {
+        container.innerHTML = '<p style="text-align:center; color:#ff6b6b;">Failed to load entries from API.</p>';
     }
-
-    // ดึงข้อมูลตรงจาก Supabase
-    const { data, error } = await supabaseClient
-        .from('diary_entries')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-    if (error) {
-        container.innerHTML = '<p style="text-align:center; color:#ff6b6b;">Failed to load entries.</p>';
-        return;
-    }
-
-    globalEntries = data;
-    renderEntries("");
 }
 
 function renderEntries(searchTerm) {
@@ -38,11 +29,11 @@ function renderEntries(searchTerm) {
         return;
     }
 
-    filteredEntries.forEach(entry => {
+    filteredEntries.forEach((entry) => {
         const card = document.createElement('div');
         card.className = 'entry-card';
-        card.onclick = () => openModal(entry.id);
 
+        card.onclick = () => openModal(entry.id);
         card.innerHTML = `
             <div class="entry-header-row">
                 <div class="entry-date">${entry.date_str}</div>
@@ -51,6 +42,7 @@ function renderEntries(searchTerm) {
             <div class="entry-title">${entry.title}</div>
             ${entry.tags ? `<div class="entry-tags">${entry.tags}</div>` : ''}
         `;
+        
         container.appendChild(card);
     });
 }
@@ -101,17 +93,17 @@ async function deleteEntry(id) {
     if (confirm('ลบบันทึกความทรงจำนี้ใช่ไหม?')) {
         const btn = document.getElementById('modalDeleteBtn');
         btn.innerText = "Deleting...";
+        try {
+            // สั่งลบผ่าน API แบบ Parameter
+            const response = await fetch(`/api/entries/${id}`, { method: 'DELETE' });
+            if (!response.ok) throw new Error();
 
-        // ลบตรงที่ Supabase
-        const { error } = await supabaseClient.from('diary_entries').delete().eq('id', id);
-
-        if (error) {
-            alert('เกิดข้อผิดพลาดในการลบข้อมูล');
-            btn.innerText = "Delete";
-        } else {
             closeModal();
             document.getElementById('searchInput').value = '';
             fetchEntries();
+        } catch (error) {
+            alert('เกิดข้อผิดพลาดในการลบข้อมูล');
+            btn.innerText = "Delete";
         }
     }
 }

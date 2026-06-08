@@ -9,6 +9,8 @@
         href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Quicksand:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/auth.js"></script>
 </head>
 
 <body>
@@ -20,7 +22,7 @@
         </nav>
 
         <header>
-            <h1>Dear Diary</h1>
+            <h1><span id="typing-text"></span></h1>
         </header>
 
         <div class="diary-form">
@@ -42,8 +44,7 @@
             </div>
             <div class="input-group">
                 <span class="input-label">What I Found Challenging</span>
-                <textarea id="challengeInput" placeholder="Today's challenge is... (Optional)"
-                    style="min-height: 70px;"></textarea>
+                <textarea id="challengeInput" placeholder="Today's challenge is... (Optional)"></textarea>
             </div>
             <div class="input-group">
                 <span class="input-label">Mood</span>
@@ -59,9 +60,20 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
     <script src="js/write.js"></script>
+    <script>
+    // ตั้งค่าเอฟเฟกต์พิมพ์ดีด
+    var typed = new Typed('#typing-text', {
+        strings: ["Write a Memory ✍️", "How was your day? 🌤️", "Let's save the moment! ✨"],
+        typeSpeed: 60, // ความเร็วตอนพิมพ์
+        backSpeed: 30, // ความเร็วตอนลบ
+        backDelay: 2000, // หยุดรอกี่มิลลิวินาทีก่อนลบ
+        loop: true // ให้วนลูปไปเรื่อยๆ
+    });
+</script>
 
 </body>
 
